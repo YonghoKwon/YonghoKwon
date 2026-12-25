@@ -1,46 +1,57 @@
 {
-  "_help": "Stack card rules. An item is shown when ANY rule matches in a public, non-fork, non-archived repo. Rules: languages (GitHub language, share >= min_share), topics (repo topics), files (glob on repo paths), path_contains (substring of any path, case-insensitive), file_contains ({glob, text} - text searched in the first matching files), always (always shown). Add a repo topic such as 'spring-boot' to force an item. Put an item name in 'hide' to never show it.",
+  "_설명": [
+    "'쓰는 기술' 카드 설정입니다. 고치고 main에 올리면 바로, 아니면 다음 날 자동으로 반영됩니다.",
+    "always: true  → 항상 표시합니다. 저장소를 비공개로 바꿔도 사라지지 않습니다.",
+    "그 외 항목    → 공개 저장소에서 조건 하나라도 맞으면 나타나고, 근거가 없어지면 사라집니다.",
+    "  languages: 언어 이름 / topics: 저장소 Topic / files: 파일 경로 패턴 / file_contains: 파일 안의 글자",
+    "hide          → 여기에 이름을 적으면 어떤 경우에도 표시하지 않습니다.",
+    "skip_repos    → 분석에서 뺄 저장소입니다. 다른 곳의 코드를 가져온 저장소를 적습니다."
+  ],
   "hide": [],
-  "min_share": 0.01,
-  "other_min_share": 0.03,
-  "other_label": "OTHER",
-  "ignore_languages": ["Batchfile", "Shell", "CMake", "Makefile", "Dockerfile", "HLSL", "ShaderLab", "HTML", "CSS", "SCSS", "C"],
+  "skip_repos": ["PixelStreamingInfrastructure", "PixelStreamingFrontendLib"],
+  "min_language_share": 0.02,
   "groups": [
-    {"label": "DIGITAL TWIN", "items": [
-      {"name": "Unreal Engine 5", "files": ["*.uproject", "**/*.uplugin", "*.uplugin"], "topics": ["unreal-engine", "unreal-engine-5", "ue5"]},
-      {"name": "C++", "languages": ["C++"]},
-      {"name": "Blueprint", "files": ["**/*.uasset"], "topics": ["blueprint"]},
-      {"name": "FFmpeg", "path_contains": ["ffmpeg"], "topics": ["ffmpeg"]}
+    {"label": "디지털 트윈", "items": [
+      {"name": "Unreal Engine 5", "always": true},
+      {"name": "C++", "always": true},
+      {"name": "Blueprint", "always": true},
+      {"name": "Pixel Streaming", "always": true},
+      {"name": "FFmpeg", "always": true}
     ]},
-    {"label": "BACKEND", "items": [
-      {"name": "Java", "languages": ["Java"]},
+    {"label": "백엔드", "items": [
+      {"name": "Java", "always": true},
+      {"name": "Spring Boot", "always": true},
+      {"name": "ActiveMQ Artemis", "always": true},
+      {"name": "STOMP", "always": true},
+      {"name": "FastAPI", "topics": ["fastapi"], "file_contains": [{"glob": "*requirements*.txt", "text": "fastapi"}, {"glob": "*pyproject.toml", "text": "fastapi"}]},
       {"name": "Kotlin", "languages": ["Kotlin"]},
-      {"name": "Spring Boot", "file_contains": [{"glob": "**/pom.xml", "text": "spring-boot"}, {"glob": "pom.xml", "text": "spring-boot"}, {"glob": "**/build.gradle*", "text": "org.springframework.boot"}, {"glob": "build.gradle*", "text": "org.springframework.boot"}], "topics": ["spring-boot"]},
-      {"name": "ActiveMQ Artemis", "file_contains": [{"glob": "**/pom.xml", "text": "artemis"}, {"glob": "pom.xml", "text": "artemis"}], "topics": ["activemq-artemis", "artemis"]},
-      {"name": "STOMP", "file_contains": [{"glob": "**/*.Build.cs", "text": "\"Stomp\""}, {"glob": "**/pom.xml", "text": "stomp"}, {"glob": "pom.xml", "text": "stomp"}], "topics": ["stomp"]},
-      {"name": "Kafka", "file_contains": [{"glob": "**/pom.xml", "text": "kafka"}, {"glob": "pom.xml", "text": "kafka"}], "topics": ["kafka"]}
+      {"name": "Kafka", "topics": ["kafka"], "file_contains": [{"glob": "*pom.xml", "text": "kafka"}, {"glob": "*build.gradle*", "text": "kafka"}]},
+      {"name": "PostgreSQL", "topics": ["postgresql"], "file_contains": [{"glob": "*pom.xml", "text": "postgresql"}, {"glob": "*build.gradle*", "text": "postgresql"}]}
     ]},
-    {"label": "DESKTOP", "items": [
-      {"name": "C#", "languages": ["C#"]},
-      {"name": ".NET", "files": ["**/*.csproj", "*.csproj", "*.sln"], "topics": ["dotnet"]},
-      {"name": "Avalonia", "file_contains": [{"glob": "**/*.csproj", "text": "Avalonia"}, {"glob": "*.csproj", "text": "Avalonia"}], "topics": ["avalonia"]}
-    ]},
-    {"label": "WEB", "items": [
-      {"name": "TypeScript", "languages": ["TypeScript"]},
-      {"name": "JavaScript", "languages": ["JavaScript"]},
-      {"name": "React", "file_contains": [{"glob": "package.json", "text": "\"react\""}, {"glob": "*/package.json", "text": "\"react\""}], "topics": ["react"]},
-      {"name": "Pixel Streaming", "path_contains": ["pixelstreaming"], "topics": ["pixel-streaming"]}
-    ]},
-    {"label": "AI", "items": [
+    {"label": "AI 에이전트", "items": [
       {"name": "Claude", "always": true},
       {"name": "Codex", "always": true}
     ]},
-    {"label": "TOOLS", "items": [
-      {"name": "Git", "always": true},
-      {"name": "GitHub Actions", "files": [".github/workflows/*.yml", ".github/workflows/*.yaml"]},
-      {"name": "Docker", "files": ["Dockerfile", "**/Dockerfile", "docker-compose.yml", "compose.yaml"], "topics": ["docker"]},
-      {"name": "PowerShell", "languages": ["PowerShell"]},
-      {"name": "Python", "languages": ["Python"]}
+    {"label": "데스크톱", "items": [
+      {"name": "C#", "always": true},
+      {"name": ".NET", "always": true},
+      {"name": "Avalonia", "always": true}
+    ]},
+    {"label": "웹", "items": [
+      {"name": "TypeScript", "always": true},
+      {"name": "JavaScript", "languages": ["JavaScript"]},
+      {"name": "React", "topics": ["react"], "file_contains": [{"glob": "*package.json", "text": "\"react\""}]},
+      {"name": "Vue", "languages": ["Vue"]}
+    ]},
+    {"label": "도구", "items": [
+      {"name": "Python", "always": true},
+      {"name": "PowerShell", "always": true},
+      {"name": "GitHub Actions", "always": true},
+      {"name": "Docker", "topics": ["docker"], "files": ["Dockerfile", "*/Dockerfile", "*compose.y*ml"]},
+      {"name": "PyTorch", "topics": ["pytorch"], "file_contains": [{"glob": "*requirements*.txt", "text": "torch"}, {"glob": "*pyproject.toml", "text": "torch"}]}
     ]}
-  ]
+  ],
+  "other_label": "그 밖에",
+  "other_min_share": 0.1,
+  "ignore_languages": ["Batchfile", "Shell", "CMake", "Makefile", "Dockerfile", "HLSL", "ShaderLab", "HTML", "CSS", "SCSS", "C", "PLSQL", "Pascal", "Inno Setup"]
 }
