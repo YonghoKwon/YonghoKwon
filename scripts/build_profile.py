@@ -211,7 +211,7 @@ HERO = {
     "wide": dict(size=(846, 484), shown=1100, name=(1, 58, 64), bio=(4, 94, 20), text=(16, 14.5), every=1,
                  camera=dict(eye=(-0.9, -5.6, 3.3), target=(1.75, 2.6, 1.35), focal=752, cx=446, cy=316),
                  dot=(1.65, 1.15), labels=[(146, 226), (398, 146), (668, 196)]),
-    "narrow": dict(size=(360, 372), shown=480, name=(0, 38, 43), bio=(2, 66, 15.5), text=(13.5, 12.5), every=2,
+    "narrow": dict(size=(360, 372), shown=560, name=(0, 38, 43), bio=(2, 66, 15.5), text=(13.5, 12.5), every=2,
                    camera=dict(eye=(-0.9, -5.6, 3.3), target=(1.75, 2.6, 1.35), focal=322, cx=190, cy=258),
                    dot=(1.25, 0.9), labels=[(18, 150), (166, 112), (258, 150)]),
 }
@@ -265,7 +265,7 @@ def hero(cloud, layout, theme):
 
 YEAR = {
     "wide": dict(size=(846, 236), shown=1100, week=15.05, skew=(6.4, 8.2), x0=6, base=150, top=138, gap=4.6, dot=3.1, font=14),
-    "narrow": dict(size=(360, 204), shown=480, week=6.3, skew=(2.6, 6.6), x0=4, base=134, top=122, gap=3.3, dot=2.3, font=12.5),
+    "narrow": dict(size=(360, 204), shown=560, week=6.3, skew=(2.6, 6.6), x0=4, base=134, top=122, gap=3.3, dot=2.3, font=12.5),
 }
 
 
@@ -324,7 +324,7 @@ def stack_groups(rules, detected, other):
 
 STACK = {
     "wide": dict(width=846, shown=1100, cols=3, title=16, item=19, line=30, gap=38, x=(2, 300, 598)),
-    "narrow": dict(width=360, shown=480, cols=2, title=13.5, item=15.5, line=25, gap=28, x=(1, 184)),
+    "narrow": dict(width=360, shown=560, cols=2, title=13.5, item=15.5, line=25, gap=28, x=(1, 184)),
 }
 
 

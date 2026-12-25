@@ -8,7 +8,7 @@
     "skip_repos    → 분석에서 뺄 저장소입니다. 다른 곳의 코드를 가져온 저장소를 적습니다."
   ],
   "hide": [],
-  "skip_repos": ["PixelStreamingInfrastructure", "PixelStreamingFrontendLib"],
+  "skip_repos": ["PixelStreamingInfrastructure"],
   "min_language_share": 0.02,
   "groups": [
     {"label": "디지털 트윈", "items": [
@@ -47,7 +47,7 @@
       {"name": "Python", "always": true},
       {"name": "PowerShell", "always": true},
       {"name": "GitHub Actions", "always": true},
-      {"name": "Docker", "topics": ["docker"], "files": ["Dockerfile", "*/Dockerfile", "*compose.y*ml"]},
+      {"name": "Docker", "always": true},
       {"name": "PyTorch", "topics": ["pytorch"], "file_contains": [{"glob": "*requirements*.txt", "text": "torch"}, {"glob": "*pyproject.toml", "text": "torch"}]}
     ]}
   ],

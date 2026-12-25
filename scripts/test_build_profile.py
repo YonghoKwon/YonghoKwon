@@ -22,15 +22,20 @@ class Detection(unittest.TestCase):
         found, other = bp.detect([], RULES)
         shown = [n for _, items in bp.stack_groups(RULES, found, other) for n in items]
         self.assertEqual((found, other), ([], []))
-        for name in ("Unreal Engine 5", "C++", "Java", "Spring Boot", ".NET", "Claude", "Codex"):
+        for name in ("Unreal Engine 5", "C++", "Java", "Spring Boot", ".NET", "Docker", "Claude", "Codex"):
             self.assertIn(name, shown)
 
     def test_new_technology_appears_from_files_topics_and_languages(self):
         repos = [repo({"Python": 9, "JavaScript": 1}, files={"requirements-lock.txt": "fastapi==1\ntorch==2"}),
-                 repo({"Go": 5}, topics=["react"], paths=["app/Dockerfile"])]
+                 repo({"Go": 5}, topics=["react"])]
         found, other = bp.detect(repos, RULES)
-        self.assertEqual(set(found), {"FastAPI", "PyTorch", "JavaScript", "React", "Docker"})
+        self.assertEqual(set(found), {"FastAPI", "PyTorch", "JavaScript", "React"})
         self.assertEqual(other, ["Go"])
+
+    def test_file_pattern_rule(self):
+        rules = {**RULES, "groups": [{"label": "x", "items": [{"name": "Helm", "files": ["*/Chart.yaml"]}]}]}
+        self.assertEqual(bp.detect([repo({"Java": 1}, paths=["deploy/Chart.yaml"])], rules)[0], ["Helm"])
+        self.assertEqual(bp.detect([repo({"Java": 1}, paths=["pom.xml"])], rules)[0], [])
 
     def test_one_huge_repo_does_not_drown_the_rest(self):
         shares = bp.language_shares([repo({"C#": 10**9}), repo({"C++": 10})])
