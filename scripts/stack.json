@@ -11,13 +11,6 @@
   "skip_repos": ["PixelStreamingInfrastructure"],
   "min_language_share": 0.02,
   "groups": [
-    {"label": "디지털 트윈", "items": [
-      {"name": "Unreal Engine 5", "always": true},
-      {"name": "C++", "always": true},
-      {"name": "Blueprint", "always": true},
-      {"name": "Pixel Streaming", "always": true},
-      {"name": "FFmpeg", "always": true}
-    ]},
     {"label": "백엔드", "items": [
       {"name": "Java", "always": true},
       {"name": "Spring Boot", "always": true},
@@ -35,7 +28,9 @@
     {"label": "데스크톱", "items": [
       {"name": "C#", "always": true},
       {"name": ".NET", "always": true},
-      {"name": "Avalonia", "always": true}
+      {"name": "Avalonia", "always": true},
+      {"name": "C++", "always": true},
+      {"name": "Unreal Engine 5", "always": true}
     ]},
     {"label": "웹", "items": [
       {"name": "TypeScript", "always": true},
@@ -48,6 +43,7 @@
       {"name": "PowerShell", "always": true},
       {"name": "GitHub Actions", "always": true},
       {"name": "Docker", "always": true},
+      {"name": "FFmpeg", "always": true},
       {"name": "PyTorch", "topics": ["pytorch"], "file_contains": [{"glob": "*requirements*.txt", "text": "torch"}, {"glob": "*pyproject.toml", "text": "torch"}]}
     ]}
   ],

@@ -16,7 +16,6 @@ import json
 import math
 import os
 import pathlib
-import random
 import re
 import sys
 import time
@@ -25,8 +24,6 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from xml.sax.saxutils import escape
-
-import scene
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "profile"
@@ -38,10 +35,8 @@ API = "https://api.github.com"
 OWNER = os.environ.get("PROFILE_OWNER", "YonghoKwon")
 
 THEMES = {
-    "light": {"fg": "#1f2328", "muted": "#59636e", "floor": "#a9b2bd", "idle": "#ccd3da",
-              "ramp": ["#2f4fbf", "#0b8792", "#3b9440", "#c26a00"]},
-    "dark": {"fg": "#f0f6fc", "muted": "#9198a1", "floor": "#46515e", "idle": "#2f3742",
-             "ramp": ["#6a8bff", "#25bfc6", "#79d45a", "#ffb224"]},
+    "light": {"fg": "#1f2328", "muted": "#59636e", "idle": "#d1d9e0", "bar": "#2b7f88"},
+    "dark": {"fg": "#f0f6fc", "muted": "#9198a1", "idle": "#3d444d", "bar": "#4fa9b1"},
 }
 
 
@@ -159,27 +154,6 @@ def num(v):
     return s.replace("0.", ".", 1) if s.startswith(("0.", "-0.")) else s
 
 
-def dots(points):
-    """One path that draws a round dot at every point (needs stroke-linecap: round)."""
-    out, px, py = [], None, None
-    for x, y in points:
-        x, y = round(x, 1), round(y, 1)
-        if px is None:
-            out.append(f"M{num(x)} {num(y)}h0")
-        elif (x, y) != (px, py):
-            dy = num(y - py)
-            out.append(f"m{num(x - px)}{'' if dy.startswith('-') else ' '}{dy}h0")
-        px, py = x, y
-    return "".join(out)
-
-
-def ramp(stops, t):
-    t = min(max(t, 0), 1) * (len(stops) - 1)
-    i = min(int(t), len(stops) - 2)
-    a, b = ([int(c[k:k + 2], 16) for k in (1, 3, 5)] for c in stops[i:i + 2])
-    return "#" + "".join(f"{round(p + (q - p) * (t - i)):02x}" for p, q in zip(a, b))
-
-
 def font_css(weights, name=False):
     def face(family, file, weight, rng=""):
         data = base64.b64encode((FONTS / file).read_bytes()).decode()
@@ -200,118 +174,24 @@ def svg(w, h, shown, title, css, body):
             f'viewBox="0 0 {w} {h}" role="img"><title>{escape(title)}</title><style>{css}</style>{body}</svg>\n')
 
 
-# --- hero: name above a scanned factory cell -------------------------------------------
+# --- name -----------------------------------------------------------------------------
 
-LABELS = [  # (title, detail, world point the leader touches)
-    ("디지털 트윈", "Unreal Engine 5, C++", (-1.15, 2.14, 1.32)),
-    ("AI와 함께 개발", "Claude, Codex", (1.62, 2.85, 2.86)),
-    ("백엔드", "Java, Spring Boot", (5.7, 3.0, 2.15)),
-]
 HERO = {
-    "wide": dict(size=(846, 484), shown=1100, name=(1, 58, 64), bio=(4, 94, 20), text=(16, 14.5), every=1,
-                 camera=dict(eye=(-0.9, -5.6, 3.3), target=(1.75, 2.6, 1.35), focal=752, cx=446, cy=316),
-                 dot=(1.65, 1.15), labels=[(146, 226), (398, 146), (668, 196)]),
-    "narrow": dict(size=(360, 372), shown=560, name=(0, 38, 43), bio=(2, 66, 15.5), text=(13.5, 12.5), every=2,
-                   camera=dict(eye=(-0.9, -5.6, 3.3), target=(1.75, 2.6, 1.35), focal=322, cx=190, cy=258),
-                   dot=(1.25, 0.9), labels=[(18, 150), (166, 112), (258, 150)]),
+    "wide": dict(size=(846, 128), shown=1100, name=(1, 64, 72), bio=(4, 108, 22)),
+    "narrow": dict(size=(360, 80), shown=560, name=(0, 38, 43), bio=(2, 68, 15.5)),
 }
-SECTORS, TOP_Z = 24, 2.95
 
 
-def hero(cloud, layout, theme):
+def hero(layout, theme):
     L, T = HERO[layout], THEMES[theme]
-    (W, H), cam, rng = L["size"], scene.Camera(**L["camera"]), random.Random(3)
-    groups = defaultdict(list)  # (sector, colour step) -> screen points
-    for p in cloud[::L["every"]]:
-        q = cam.project(p[:3])
-        if not q or not (2 < q[0] < W - 2 and 0 < q[1] < H - 2):
-            continue
-        step = -1
-        if p.part == "floor":  # thin the floor out towards the edges instead of cropping it
-            edge = min(q[0], W - q[0], (H - q[1]) * 1.6) / (W * 0.16)
-            if rng.random() > edge:
-                continue
-        else:
-            step = min(9, int(max(p.z, 0) / TOP_Z * 10))
-        groups[min(SECTORS - 1, int(p.azimuth * SECTORS)), step].append(q[:2])
-    body = [f'<g fill="none" stroke-linecap="round" stroke-width="{L["dot"][0]}">']
-    for s in range(SECTORS):
-        steps = sorted(k for i, k in groups if i == s)
-        if steps:
-            body.append(f'<g class="s" style="animation-delay:{s * 75}ms">')
-            for k in steps:
-                colour = f'stroke="{T["floor"]}" stroke-width="{L["dot"][1]}"' if k < 0 else f'stroke="{ramp(T["ramp"], k / 9)}"'
-                body.append(f'<path {colour} d="{dots(groups[s, k])}"/>')
-            body.append("</g>")
-    body.append("</g>")
     x, y, size = L["name"]
-    body.append(f'<text class="n" x="{x}" y="{y}" font-size="{size}" fill="{T["fg"]}">Yongho Kwon</text>')
+    body = f'<text class="n" x="{x}" y="{y}" font-size="{size}" fill="{T["fg"]}">Yongho Kwon</text>'
     x, y, size = L["bio"]
-    body.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{T["muted"]}">I want to be a nice developer!!</text>')
-    big, small = L["text"]
-    for (title, detail, anchor), (x, y) in zip(LABELS, L["labels"]):
-        ax, ay, _ = cam.project(anchor)
-        lx = max(x + 1, min(ax, x + 60))  # straight up whenever the label allows it
-        body.append(f'<path d="M{num(lx)} {num(y + small + 11)}L{num(ax)} {num(ay - 3)}" stroke="{T["muted"]}" fill="none"/>'
-                    f'<circle cx="{num(ax)}" cy="{num(ay - 3)}" r="2.4" fill="{T["fg"]}"/>'
-                    f'<text x="{x}" y="{y}" font-size="{big}" font-weight="600" fill="{T["fg"]}">{escape(title)}</text>'
-                    f'<text x="{x}" y="{num(y + small + 4)}" font-size="{small}" fill="{T["muted"]}">{escape(detail)}</text>')
-    css = (font_css((400, 600), name=True) + "@keyframes scan{from{opacity:0}}.s{animation:scan .4s ease-out backwards}"
-           "@media(prefers-reduced-motion:reduce){.s{animation:none}}")
-    return svg(W, H, L["shown"], "Yongho Kwon. I want to be a nice developer!!", css, "".join(body))
+    body += f'<text x="{x}" y="{y}" font-size="{size}" fill="{T["muted"]}">I want to be a nice developer!!</text>'
+    return svg(*L["size"], L["shown"], "Yongho Kwon. I want to be a nice developer!!", font_css((400,), name=True), body)
 
 
-# --- year: contributions as a point cloud ----------------------------------------------
-
-YEAR = {
-    "wide": dict(size=(846, 236), shown=1100, week=15.05, skew=(6.4, 8.2), x0=6, base=150, top=138, gap=4.6, dot=3.1, font=14),
-    "narrow": dict(size=(360, 204), shown=560, week=6.3, skew=(2.6, 6.6), x0=4, base=134, top=122, gap=3.3, dot=2.3, font=12.5),
-}
-
-
-def year(calendar, layout, theme):
-    L, T = YEAR[layout], THEMES[theme]
-    W, H = L["size"]
-    first = dt.date.fromisoformat(calendar[0][0])
-    offset = (first.weekday() + 1) % 7  # weeks start on Sunday, as on GitHub
-    cells = [((i + offset) // 7, (i + offset) % 7, dt.date.fromisoformat(d), n) for i, (d, n) in enumerate(calendar)]
-    busy = sorted(n for *_, n in cells if n)
-    ceiling = busy[int(0.98 * (len(busy) - 1))] if busy else 1  # one record day must not flatten the year
-    groups, months = defaultdict(list), []
-    for w, d, day, n in cells:
-        x, y = L["x0"] + w * L["week"] + d * L["skew"][0], L["base"] + d * L["skew"][1]
-        if day.day == 1:
-            months.append((L["x0"] + w * L["week"] + 6 * L["skew"][0], f"{day.month}월"))
-        if not n:
-            groups[-1].append((x, y))
-            continue
-        levels = max(1, round(math.sqrt(min(n / ceiling, 1)) * L["top"] / L["gap"]))
-        for k in range(levels):
-            groups[min(9, int(k * L["gap"] / L["top"] * 10))].append((x, y - k * L["gap"]))
-    body = [f'<g fill="none" stroke-linecap="round" stroke-width="{L["dot"]}">']
-    for k in sorted(groups):
-        colour = f'stroke="{T["idle"]}" stroke-width="2"' if k < 0 else f'stroke="{ramp(T["ramp"], k / 9)}"'
-        body.append(f'<path {colour} d="{dots(groups[k])}"/>')
-    body.append("</g>")
-    last = -99
-    for x, label in months:
-        if last + 38 < x < W - 26:  # skip labels that would touch
-            last = x
-            body.append(f'<text x="{num(x - 3)}" y="{H - 6}" font-size="{L["font"]}" fill="{T["muted"]}">{label}</text>')
-    return svg(W, H, L["shown"], "지난 1년의 GitHub 기여", font_css((400,)), "".join(body))
-
-
-def year_sentence(calendar):
-    total, active = sum(n for _, n in calendar), sum(1 for _, n in calendar if n)
-    if not total:
-        return "지난 1년 동안 공개된 기여가 없습니다."
-    date, most = max(calendar, key=lambda c: c[1])
-    day = dt.date.fromisoformat(date)
-    return (f"{active}일 동안 모두 {total:,}번 기여했습니다. "
-            f"가장 바빴던 날은 {day.month}월 {day.day}일({most:,}번)입니다.")
-
-
-# --- stack ----------------------------------------------------------------------------
+# --- stack: one row per group ----------------------------------------------------------
 
 
 def stack_groups(rules, detected, other):
@@ -323,23 +203,76 @@ def stack_groups(rules, detected, other):
 
 
 STACK = {
-    "wide": dict(width=846, shown=1100, cols=3, title=16, item=19, line=30, gap=38, x=(2, 300, 598)),
-    "narrow": dict(width=360, shown=560, cols=2, title=13.5, item=15.5, line=25, gap=28, x=(1, 184)),
+    "wide": dict(width=846, shown=1100, x=148, size=17, line=26, gap=12),
+    "narrow": dict(width=360, shown=560, x=92, size=14, line=21, gap=10),
 }
+
+
+def wrap(items, limit):
+    """Join items with commas, breaking only between items. `limit` is in characters."""
+    lines = [""]
+    for i, name in enumerate(items):
+        part = name + ("," if i < len(items) - 1 else "")
+        if lines[-1] and len(lines[-1]) + 1 + len(part) > limit:
+            lines.append(part)
+        else:
+            lines[-1] = f"{lines[-1]} {part}".strip()
+    return lines
 
 
 def stack(groups, layout, theme):
     L, T = STACK[layout], THEMES[theme]
-    body, y = [], L["title"] + 2
-    for r in range(0, len(groups), L["cols"]):
-        row = groups[r:r + L["cols"]]
-        for (label, items), x in zip(row, L["x"]):
-            body.append(f'<text x="{x}" y="{num(y)}" font-size="{L["title"]}" fill="{T["muted"]}">{escape(label)}</text>')
-            for k, name in enumerate(items):
-                body.append(f'<text x="{x}" y="{num(y + (k + 1) * L["line"])}" font-size="{L["item"]}" font-weight="600" fill="{T["fg"]}">{escape(name)}</text>')
-        y += (max(len(i) for _, i in row) + 1) * L["line"] + L["gap"]
+    limit = int((L["width"] - L["x"]) / (L["size"] * 0.56))  # 0.56em: a cautious average glyph width
+    body, y = [], L["size"]
+    for label, items in groups:
+        body.append(f'<text x="0" y="{num(y)}" font-size="{L["size"]}" fill="{T["muted"]}">{escape(label)}</text>')
+        for line in wrap(items, limit):
+            body.append(f'<text x="{L["x"]}" y="{num(y)}" font-size="{L["size"]}" fill="{T["fg"]}">{escape(line)}</text>')
+            y += L["line"]
+        y += L["gap"]
     height = math.ceil(y - L["gap"] - L["line"] + 8)
-    return svg(L["width"], height, L["shown"], "쓰는 기술", font_css((400, 600)), "".join(body))
+    return svg(L["width"], height, L["shown"], "쓰는 기술", font_css((400,)), "".join(body))
+
+
+# --- year: contributions per week ------------------------------------------------------
+
+YEAR = {
+    "wide": dict(size=(846, 112), shown=1100, base=82, top=76, bar=8, font=14),
+    "narrow": dict(size=(360, 84), shown=560, base=60, top=55, bar=3.6, font=12.5),
+}
+
+
+def weekly(calendar):
+    """[(first day, contributions)] per week, weeks starting on Sunday as on GitHub."""
+    weeks = []
+    for d, n in calendar:
+        day = dt.date.fromisoformat(d)
+        if not weeks or day.weekday() == 6:
+            weeks.append([day, 0])
+        weeks[-1][1] += n
+    return weeks
+
+
+def year(calendar, layout, theme):
+    L, T = YEAR[layout], THEMES[theme]
+    (W, H), weeks = L["size"], weekly(calendar)
+    step = (W - L["bar"]) / max(1, len(weeks) - 1)
+    most = max(n for _, n in weeks) or 1
+    body, last, month = [], -99, weeks[0][0].month
+    for i, (day, n) in enumerate(weeks):
+        x, h = i * step, max(2, n / most * L["top"])
+        body.append(f'<rect x="{num(x)}" y="{num(L["base"] - h)}" width="{L["bar"]}" height="{num(h)}" fill="{T["bar" if n else "idle"]}"/>')
+        if day.month != month:
+            month = day.month
+            if last + 40 < x < W - 26:  # skip labels that would touch
+                body.append(f'<text x="{num(x)}" y="{H - 8}" font-size="{L["font"]}" fill="{T["muted"]}">{month}월</text>')
+                last = x
+    return svg(W, H, L["shown"], "지난 1년의 주별 GitHub 기여", font_css((400,)), "".join(body))
+
+
+def year_sentence(calendar):
+    total, active = sum(n for _, n in calendar), sum(1 for _, n in calendar if n)
+    return f"{active}일 동안 {total:,}번 기여했습니다." if total else "공개된 기여가 없습니다."
 
 
 # --- output ---------------------------------------------------------------------------
@@ -367,16 +300,16 @@ def fill(text, key, content):
 
 def render(data):
     groups = stack_groups(json.loads(RULES.read_text()), data["detected"], data["other"])
-    cloud, files = scene.scan(), {}
+    files = {}
     for layout in ("wide", "narrow"):
         for theme in THEMES:
-            files[f"hero-{layout}-{theme}.svg"] = hero(cloud, layout, theme)
+            files[f"hero-{layout}-{theme}.svg"] = hero(layout, theme)
             files[f"year-{layout}-{theme}.svg"] = year(data["calendar"], layout, theme)
             files[f"stack-{layout}-{theme}.svg"] = stack(groups, layout, theme)
     readme = README.read_text()
     sentence = year_sentence(data["calendar"])
-    readme = fill(readme, "hero", picture("hero", "Yongho Kwon. I want to be a nice developer!! 컨베이어, 로봇 팔, 제어반이 있는 공장을 가상 LiDAR로 스캔한 점구름"))
-    readme = fill(readme, "year", sentence + "\n\n" + picture("year", "지난 1년의 날짜별 기여를 점의 높이로 나타낸 그림"))
+    readme = fill(readme, "hero", picture("hero", "Yongho Kwon. I want to be a nice developer!!"))
+    readme = fill(readme, "year", sentence + "\n\n" + picture("year", "지난 1년의 주별 기여를 나타낸 막대그래프"))
     readme = fill(readme, "stack", picture("stack", ". ".join(f"{label}: {', '.join(items)}" for label, items in groups)))
     OUT.mkdir(exist_ok=True)  # everything is built before the first write
     for name, content in files.items():

@@ -82,6 +82,14 @@ class Rendering(unittest.TestCase):
                 self.assertIn("</svg>", bp.year(calendar, layout, "dark"))
         self.assertIn("없습니다", bp.year_sentence([["2026-01-01", 0]]))
 
+    def test_weeks_start_on_sunday_and_lose_nothing(self):
+        weeks = bp.weekly(CALENDAR)
+        self.assertTrue(all(day.weekday() == 6 for day, _ in weeks[1:]))
+        self.assertEqual(sum(n for _, n in weeks), sum(n for _, n in CALENDAR))
+
+    def test_wrap_breaks_only_between_items(self):
+        self.assertEqual(bp.wrap(["Unreal Engine 5", "C++", "Blueprint"], 21), ["Unreal Engine 5, C++,", "Blueprint"])
+
     def test_readme_markers_are_required(self):
         self.assertEqual(bp.fill("<!-- a -->\nold\n<!-- /a -->", "a", "new"), "<!-- a -->\nnew\n<!-- /a -->")
         with self.assertRaises(RuntimeError):
