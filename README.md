@@ -23,7 +23,7 @@ Claude, Codex와 함께 개발하는 방식에 관심이 많습니다.
 ### 지난 1년
 
 <!-- year -->
-149일 동안 3,589번 기여했습니다.
+150일 동안 3,605번 기여했습니다.
 
 <picture>
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./profile/year-narrow-dark.svg">
