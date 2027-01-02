@@ -16,14 +16,14 @@ Claude, Codex와 함께 개발하는 방식에 관심이 많습니다.
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./profile/stack-narrow-dark.svg">
   <source media="(max-width: 1011px)" srcset="./profile/stack-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./profile/stack-wide-dark.svg">
-  <img alt="백엔드: Java, Spring Boot, ActiveMQ Artemis, STOMP, FastAPI. AI 에이전트: Claude, Codex. 데스크톱: C#, .NET, Avalonia, C++, Unreal Engine 5. 웹: TypeScript, JavaScript. 도구: Python, PowerShell, GitHub Actions, Docker, FFmpeg, PyTorch" src="./profile/stack-wide-light.svg">
+  <img alt="백엔드: Java, Spring Boot, ActiveMQ Artemis, STOMP, FastAPI. AI 에이전트: Claude, Codex. 데스크톱: C#, .NET, Avalonia, C++, Unreal Engine 5. 웹: TypeScript, JavaScript, React. 도구: Python, PowerShell, GitHub Actions, Docker, FFmpeg, PyTorch" src="./profile/stack-wide-light.svg">
 </picture>
 <!-- /stack -->
 
 ### 지난 1년
 
 <!-- year -->
-152일 동안 3,614번 기여했습니다.
+154일 동안 3,624번 기여했습니다.
 
 <picture>
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./profile/year-narrow-dark.svg">
